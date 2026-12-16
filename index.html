@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <title>Etapa10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#071a24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Etapa10">
+  <!-- style.css / extras.css / look.css are UNO Fiesta's base (layout, chat, menus, effects);
+       etapa.css comes last and gives Etapa10 its own colours, cards and table. -->
+  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="extras.css?v=1">
+  <link rel="stylesheet" href="look.css?v=1">
+  <link rel="stylesheet" href="etapa.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/emoji-mart@5/dist/browser.js"></script>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-card">
+    <div class="landing-lang"><span class="lang-switch"><button type="button" class="lang-btn" data-lang="es" onclick="setLanguage('es')">ES</button><button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button></span></div>
+    <h1 class="game-title"><span id="title-fan" class="title-fan" aria-hidden="true"></span><span class="title-etapa">ETAPA<b>10</b></span></h1>
+    <p class="tagline" data-i18n="land.tagline">Sube diez etapas. Arma tríos, escaleras y colores.</p>
+    <div class="rules-card">
+      <h2 data-i18n="land.howTitle">Cómo jugar</h2>
+      <p data-i18n="land.how1">Cada ronda tienes una <strong>etapa</strong> que completar con tus cartas: por ejemplo <em>un trío y una pareja</em>, o <em>una escalera de 5</em>.</p>
+      <p data-i18n="land.how2">En tu turno <strong>roba una carta</strong> (del mazo o del descarte) y <strong>descarta una</strong>. Cuando completes tu etapa, bájala y añade tus otras cartas a los grupos de la mesa.</p>
+      <p data-i18n="land.how3">El primero que se queda sin cartas termina la ronda. Quien bajó su etapa pasa a la siguiente. Gana quien termine la lista primero.</p>
+      <button type="button" class="link-btn" onclick="openRules()" data-i18n="land.allRules">Ver todas las reglas →</button>
+    </div>
+    <div class="name-emoji-area">
+      <div class="name-input-row">
+        <button type="button" id="emoji-trigger-btn" class="emoji-trigger" onclick="toggleEmojiPicker(event)" title="Elige un emoji" data-i18n-title="land.emoji"><span class="emoji-face">🙂</span><span class="emoji-clear">×</span></button>
+        <input type="text" id="player-name" placeholder="Tu nombre" data-i18n-ph="land.name" maxlength="16" autocomplete="off">
+      </div>
+      <div id="emoji-picker-wrap" class="emoji-picker-wrap hidden"></div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" id="create-btn" onclick="handleCreate()" data-i18n="land.create">Crear sala</button>
+      <button class="btn btn-secondary" onclick="showJoin()" data-i18n="land.joinCode">Unirse con código</button>
+    </div>
+    <div id="join-form" class="hidden" style="display:flex;flex-direction:column;gap:.75rem">
+      <input type="text" id="room-code-input" placeholder="Código de sala (p.ej. XK7M2P)" data-i18n-ph="land.codePh" maxlength="6"
+        autocomplete="off" oninput="this.value=this.value.toUpperCase()">
+      <button class="btn btn-primary" onclick="handleJoin()" data-i18n="land.join">Unirse</button>
+    </div>
+    <button class="btn btn-bots-quick" id="quick-bots-btn" onclick="handleQuickBots()">🤖 <span data-i18n="land.bots">Jugar contra bots</span></button>
+    <div id="landing-error" class="error hidden"></div>
+    <button type="button" class="link-btn how-link" onclick="openRules()">📖 <span data-i18n="land.howLink">Cómo jugar</span></button>
+    <p class="muted" style="font-size:.75rem;text-align:center" data-i18n="land.players">De 2 a 6 jugadores · No se necesita cuenta</p>
+    <button type="button" class="link-btn stats-link" onclick="openMyStats()">🏅 <span data-i18n="stats.open">Tus estadísticas e insignias</span><span id="stats-link-count"></span></button>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div id="screen-lobby" class="screen">
+  <div class="lobby-card">
+    <h2 data-i18n="lob.title">Sala de espera</h2>
+    <div class="room-code-display">
+      <span data-i18n="lob.code">Código:</span>
+      <span id="lobby-code" class="room-code"></span>
+      <button class="btn-copy" onclick="copyCode()" data-i18n="ui.copy">Copiar</button>
+    </div>
+    <div id="player-list" class="player-list"></div>
+    <div class="lobby-actions">
+      <button id="start-btn" class="btn btn-primary hidden" onclick="handleStart()">Iniciar partida</button>
+      <p id="waiting-msg" class="muted" data-i18n="lob.waitHost">Esperando al anfitrión…</p>
+      <button class="btn btn-ghost btn-sm" onclick="handleLeaveLobby()" data-i18n="lob.leave">Salir de la sala</button>
+    </div>
+    <p class="muted" style="font-size:.75rem;text-align:center" data-i18n="lob.share">Comparte el código con amigos para unirse</p>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+
+  <div class="game-topbar">
+    <span id="end-vote-status" class="end-vote-status"></span>
+    <div id="now-playing-carousel" class="now-playing-carousel hidden"></div>
+    <div class="game-topbar-actions">
+      <button class="game-room-code" id="game-room-code" onclick="copyGameCode(this)" title="Copiar código" data-i18n-title="g.copyCode">
+        <span id="game-room-code-text"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="openRules()" title="Reglas" data-i18n-title="g.rules">📖</button>
+      <button class="btn btn-ghost btn-sm btn-voice" id="voice-toggle-btn" onclick="toggleVoice()" title="Unirse al chat de voz">🎤</button>
+      <button class="btn btn-ghost btn-sm btn-chat" id="chat-toggle-btn" onclick="toggleChat()" title="Chat" data-i18n-title="g.chat">💬<span id="chat-unread" class="chat-unread hidden">0</span></button>
+
+      <div class="menu-wrap">
+        <button class="btn btn-ghost btn-sm btn-menu" id="menu-btn" onclick="toggleGameMenu(event)" title="Ajustes" data-i18n-title="menu.title" aria-haspopup="true" aria-expanded="false">⚙️<span id="menu-dot" class="menu-dot hidden"></span></button>
+        <div id="game-menu" class="game-menu hidden" role="menu">
+          <div class="menu-section" data-i18n="menu.game">Partida</div>
+          <div class="menu-row"><button class="btn btn-ghost btn-sm" id="end-game-btn" onclick="handleEndGameVote()">Terminar</button><span class="menu-label" data-i18n="menu.end">Votar para terminar la partida</span></div>
+          <div class="menu-section" data-i18n="menu.sound">Sonido</div>
+          <div class="menu-row"><button class="btn btn-ghost btn-sm btn-music" id="music-toggle-btn" onclick="toggleMusic()" title="Música">🎵</button><span class="menu-label" data-i18n="menu.music">Música de fondo</span></div>
+          <div class="menu-row"><button class="menu-switch" id="sfx-toggle-btn" onclick="toggleFxPref('sfx')" aria-pressed="true"></button><span class="menu-label" data-i18n="menu.sfx">Efectos de sonido</span></div>
+          <div class="menu-row menu-row-slider"><span class="menu-icon">🔊</span><input type="range" id="sfx-volume" min="0" max="100" step="5" aria-label="Volumen" oninput="setFxVolume(this.value)"><span class="menu-label" data-i18n="menu.volume">Volumen</span></div>
+          <div class="menu-row"><button class="btn btn-ghost btn-sm btn-notif" id="notif-toggle-btn" onclick="toggleNotifications()" title="Activar notificaciones">🔕</button><span class="menu-label" data-i18n="menu.notif">Avisos cuando es tu turno</span></div>
+          <div class="menu-section" data-i18n="menu.shared">Música compartida</div>
+          <div class="menu-row">
+            <button class="btn btn-ghost btn-sm btn-spotify" id="spotify-btn" onclick="openSpotifyModal()" title="Spotify">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.020-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.820 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            </button><span class="menu-label">Spotify</span></div>
+          <div class="menu-row">
+            <button class="btn btn-ghost btn-sm btn-lastfm" id="lastfm-btn" onclick="openLastfmModal()" title="Conectar Last.fm">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M10.584 17.21l-.88-2.392s-1.43 1.594-3.573 1.594c-1.897 0-3.244-1.649-3.244-4.288 0-3.382 1.704-4.591 3.381-4.591 2.42 0 3.189 1.567 3.849 3.574l.88 2.749c.88 2.666 2.529 4.81 7.285 4.81 3.409 0 5.718-1.044 5.718-3.793 0-2.227-1.265-3.381-3.63-3.931l-1.758-.385c-1.21-.275-1.567-.77-1.567-1.595 0-.934.742-1.484 1.952-1.484 1.32 0 2.034.495 2.144 1.677l2.749-.33c-.22-2.474-1.924-3.492-4.729-3.492-2.474 0-4.893.935-4.893 3.932 0 1.87.907 3.051 3.189 3.601l1.87.44c1.402.33 1.869.907 1.869 1.704 0 1.017-.99 1.43-2.86 1.43-2.776 0-3.93-1.457-4.59-3.464l-.907-2.75c-1.155-3.573-2.997-4.893-6.653-4.893C2.144 5.333 0 7.89 0 12.233c0 4.18 2.144 6.434 5.993 6.434 3.106 0 4.591-1.457 4.591-1.457z"/></svg>
+            </button><span class="menu-label">Last.fm</span></div>
+          <div class="menu-section" data-i18n="menu.screen">Pantalla</div>
+          <div class="menu-row"><button class="menu-switch" id="vibrate-toggle-btn" onclick="toggleFxPref('vibrate')" aria-pressed="true"></button><span class="menu-label" data-i18n="menu.vibrate">Vibración</span></div>
+          <div class="menu-row"><button class="menu-switch" id="calm-toggle-btn" onclick="toggleFxPref('calm')" aria-pressed="false"></button><span class="menu-label" data-i18n="menu.calm">Modo calma (menos movimiento)</span></div>
+          <div class="menu-row"><span class="lang-switch"><button type="button" class="lang-btn" data-lang="es" onclick="setLanguage('es')">ES</button><button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button></span><span class="menu-label" data-i18n="menu.lang">Idioma</span></div>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-sm" id="leave-game-btn" onclick="handleLeaveGame()" data-i18n="g.leave">Salir</button>
+    </div>
+  </div>
+
+  <!-- Other players -->
+  <div id="opponents-row" class="opponents-row"></div>
+
+  <!-- Table: piles, my stage, whose turn, buttons, then the groups laid down -->
+  <div class="game-table">
+    <div class="table-center">
+      <div class="pile-area">
+        <div class="pile draw-pile" id="draw-pile-area" onclick="handleDeckTap()">
+          <div class="card-back e-back"><span class="e-back-word">ETAPA</span><span class="e-back-num">10</span></div>
+          <span class="pile-label"><span data-i18n="g.drawPile">Robar</span> · <span id="deck-count">0</span></span>
+        </div>
+        <div class="pile discard-pile" id="discard-pile-area" onclick="handleDiscardTap()">
+          <div id="discard-top"><div class="pile-empty"></div></div>
+          <span class="pile-label" data-i18n="g.discardPile">Descarte</span>
+        </div>
+      </div>
+      <div id="my-goal" class="my-goal"></div>
+      <div id="game-status" class="game-status"></div>
+      <div id="turn-actions" class="turn-actions"></div>
+    </div>
+    <div id="table-melds" class="table-melds"></div>
+  </div>
+
+  <div id="game-log" class="game-log"></div>
+
+  <!-- My hand -->
+  <div class="hand-area">
+    <div class="hand-head">
+      <div id="hand-label" class="hand-label">Tu mano</div>
+      <div class="hand-sort">
+        <span data-i18n="hand.sort">Ordenar:</span>
+        <button type="button" class="sort-btn" data-sort="number" onclick="setHandSort('number')" data-i18n="hand.byNum">Número</button>
+        <button type="button" class="sort-btn" data-sort="color" onclick="setHandSort('color')" data-i18n="hand.byColor">Color</button>
+      </div>
+    </div>
+    <div id="hand-hint" class="hand-hint"></div>
+    <div id="player-hand" class="player-hand"></div>
+  </div>
+</div>
+
+<!-- WINNER -->
+<div id="screen-winner" class="screen">
+  <div class="winner-card">
+    <h2 id="winner-title">🎉 ¡Ganador!</h2>
+    <p id="winner-name" class="winner-name"></p>
+    <div id="winner-standings" class="winner-standings hidden"></div>
+    <div class="winner-actions">
+      <button class="btn btn-primary" onclick="backToLobby()" data-i18n="w.again">Jugar de nuevo</button>
+      <button class="btn btn-secondary" onclick="showJoinAnother()" data-i18n="w.other">Unirse a otra sala</button>
+      <button class="btn btn-ghost" onclick="returnToMain()" data-i18n="w.home">Volver al inicio</button>
+    </div>
+    <div id="join-another-form" class="join-another-form hidden">
+      <input type="text" id="winner-room-code" placeholder="Código de sala (p.ej. XK7M2P)" data-i18n-ph="land.codePh" maxlength="6"
+        autocomplete="off" oninput="this.value=this.value.toUpperCase()">
+      <button class="btn btn-primary" onclick="handleJoinAnother()" data-i18n="land.join">Unirse</button>
+    </div>
+    <div id="winner-error" class="error hidden"></div>
+  </div>
+</div>
+
+<!-- Laying down a stage: fill each group, then Lay down -->
+<div id="lay-sheet" class="lay-sheet hidden" onclick="if (event.target === this) cancelLay()">
+  <div class="lay-inner">
+    <div class="lay-head">
+      <h3 data-i18n="lay.title">Bajar tu etapa</h3>
+      <button type="button" class="chat-close" onclick="cancelLay()" aria-label="Cerrar">×</button>
+    </div>
+    <p class="lay-help" data-i18n="lay.help">Toca un grupo y luego las cartas que van en él. Toca una carta del grupo para devolverla.</p>
+    <div id="lay-groups" class="lay-groups"></div>
+    <div id="lay-msg" class="lay-msg"></div>
+    <div id="lay-hand" class="lay-hand"></div>
+    <div class="lay-btns">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="layAuto()" data-i18n="lay.auto">🪄 Ayúdame</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="layClear()" data-i18n="lay.clear">Vaciar</button>
+      <button type="button" class="btn btn-ghost" onclick="cancelLay()" data-i18n="ui.cancel">Cancelar</button>
+      <button type="button" id="lay-confirm" class="btn btn-primary" onclick="confirmLay()" disabled data-i18n="lay.confirm">Bajar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Who gets the Block -->
+<div id="block-modal" class="draw-confirm-modal hidden">
+  <div class="draw-confirm-card block-card">
+    <div class="draw-confirm-icon">🔒</div>
+    <h3 class="draw-confirm-title" data-i18n="blk.title">¿A quién bloqueas?</h3>
+    <p class="draw-confirm-msg" data-i18n="blk.sub">Perderá su próximo turno.</p>
+    <div id="block-list" class="block-list"></div>
+    <div class="draw-confirm-btns"><button id="block-cancel" type="button" class="btn btn-ghost" data-i18n="ui.cancel">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- End of a round -->
+<div id="round-modal" class="draw-confirm-modal hidden">
+  <div class="draw-confirm-card round-card">
+    <h3 id="round-title" class="draw-confirm-title"></h3>
+    <p id="round-sub" class="draw-confirm-msg"></p>
+    <div id="round-results" class="round-results"></div>
+    <div class="draw-confirm-btns">
+      <button id="round-next" type="button" class="btn btn-primary hidden" onclick="handleNextRound()" data-i18n="rd.next">Siguiente ronda</button>
+    </div>
+    <p id="round-wait" class="muted round-wait hidden"></p>
+    <p id="round-auto" class="muted round-auto"></p>
+  </div>
+</div>
+
+<!-- Chat -->
+<div id="chat-panel" class="chat-panel hidden">
+  <div class="chat-header">
+    <span data-i18n="g.chat">Chat</span>
+    <button class="chat-close" onclick="toggleChat()">×</button>
+  </div>
+  <div id="chat-players" class="chat-players"></div>
+  <div id="chat-messages" class="chat-messages"></div>
+  <div class="chat-emotes">
+    <button class="chat-emote-btn" onclick="sendEmote('😂')">😂</button>
+    <button class="chat-emote-btn" onclick="sendEmote('👍')">👍</button>
+    <button class="chat-emote-btn" onclick="sendEmote('🤔')">🤔</button>
+    <button class="chat-emote-btn" onclick="sendEmote('😅')">😅</button>
+    <button class="chat-emote-btn" onclick="sendEmote('😮')">😮</button>
+    <button class="chat-emote-btn" onclick="sendEmote('🎉')">🎉</button>
+    <button class="chat-emote-btn" onclick="sendEmote('❤️')">❤️</button>
+    <button class="chat-emote-btn" onclick="sendEmote('🔒')">🔒</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Mensaje…" data-i18n-ph="chat.ph" maxlength="100" autocomplete="off" onkeydown="handleChatKeydown(event)">
+    <button class="btn btn-primary btn-sm" onclick="handleChatSend()">→</button>
+  </div>
+</div>
+<div id="speech-bubbles" class="speech-bubbles"></div>
+
+<!-- Confirm window (leave, end vote…) -->
+<div id="draw-confirm-modal" class="draw-confirm-modal hidden">
+  <div id="draw-confirm-card" class="draw-confirm-card">
+    <div id="draw-confirm-icon" class="draw-confirm-icon"></div>
+    <h3 id="draw-confirm-title" class="draw-confirm-title"></h3>
+    <p id="draw-confirm-msg" class="draw-confirm-msg"></p>
+    <div class="draw-confirm-btns">
+      <button id="draw-confirm-cancel" class="btn btn-ghost">Cancelar</button>
+      <button id="draw-confirm-third" class="btn btn-ghost hidden">Terminar</button>
+      <button id="draw-confirm-ok" class="btn btn-secondary">Sí</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rules -->
+<div id="rules-modal" class="spotify-modal hidden" onclick="rulesBackdropClick(event)">
+  <div class="spotify-modal-card rules-modal-card">
+    <h3 class="spotify-modal-title" data-i18n="rules.title">📖 Reglas de Etapa10</h3>
+    <div class="rules-body">
+      <h4 data-i18n="rules.goalT">Objetivo</h4>
+      <p data-i18n="rules.goal">Completar todas las etapas de la lista antes que nadie. Vas de una en una, y cada ronda intentas completar la tuya.</p>
+      <h4 data-i18n="rules.turnT">Tu turno</h4>
+      <p data-i18n="rules.turn">1. <strong>Roba</strong> la carta de arriba del mazo o del descarte (nunca un Bloqueo). 2. Si tienes tu etapa, <strong>bájala</strong>. 3. Si ya la bajaste, <strong>añade cartas</strong> a cualquier grupo de la mesa, tuyo o de otro. 4. <strong>Descarta</strong> una carta para terminar.</p>
+      <h4 data-i18n="rules.groupsT">Los grupos</h4>
+      <p data-i18n="rules.groups"><strong>Iguales</strong>: el mismo número (pareja, trío, cuatro…). <strong>Escalera</strong>: números seguidos, de cualquier color (3‑4‑5‑6). <strong>Mismo color</strong>: cartas de un solo color, cualquier número. <strong>Escalera de color</strong>: números seguidos, todos del mismo color. Un grupo puede tener más cartas de las que pide.</p>
+      <h4 data-i18n="rules.wildT">Comodín</h4>
+      <p data-i18n="rules.wild">Vale por cualquier número o color. Cada grupo necesita al menos una carta normal.</p>
+      <h4 data-i18n="rules.skipT">Bloqueo</h4>
+      <p data-i18n="rules.skip">Descártalo para elegir a un jugador que perderá su próximo turno. Nunca va en un grupo y no se puede tomar del descarte. Si sale como primera carta del descarte al repartir, no tiene efecto: nadie pierde su turno.</p>
+      <h4 data-i18n="rules.endT">Fin de la ronda</h4>
+      <p data-i18n="rules.end">Cuando alguien se queda sin cartas, la ronda termina. Quien bajó su etapa pasa a la siguiente; los demás repiten la suya. Las cartas que te quedan en la mano cuentan en contra: 5 puntos (1–9), 10 (10–12), 15 (Bloqueo), 25 (Comodín).</p>
+      <h4 data-i18n="rules.winT">Quién gana</h4>
+      <p data-i18n="rules.win">El primero que completa la última etapa de la lista. Si varios terminan en la misma ronda, gana el que tenga menos puntos.</p>
+      <h4 data-i18n="rules.listsT">Las listas</h4>
+      <p data-i18n="rules.lists">El anfitrión elige la lista en la sala: <strong>Corta</strong> (5 etapas), <strong>Clásica</strong> (10) o <strong>Difícil</strong> (10, más largas).</p>
+      <div id="rules-lists" class="rules-lists"></div>
+    </div>
+    <div class="spotify-modal-btns"><button class="btn btn-primary btn-sm" onclick="closeRules()" data-i18n="rules.ok">Entendido</button></div>
+  </div>
+</div>
+
+<div id="voice-toast" class="voice-toast hidden"></div>
+
+<!-- Music prompt -->
+<div id="music-prompt" class="music-prompt hidden">
+  <div class="music-prompt-card">
+    <div class="music-prompt-icon">🎵</div>
+    <h3 class="music-prompt-title" data-i18n="mp.title">¿Con música de fondo?</h3>
+    <p class="music-prompt-desc" data-i18n="mp.desc">Añade ambiente a la partida</p>
+    <div class="music-prompt-btns">
+      <button class="btn btn-primary" onclick="enableMusic()" data-i18n="mp.yes">Sí, con música</button>
+      <button class="btn btn-ghost" onclick="disableMusic()" data-i18n="mp.no">Sin música</button>
+    </div>
+  </div>
+</div>
+
+<div id="spotify-modal" class="spotify-modal hidden" onclick="spotifyModalBackdropClick(event)">
+  <div id="spotify-modal-card" class="spotify-modal-card"></div>
+</div>
+<div id="lastfm-modal" class="spotify-modal hidden" onclick="lastfmModalBackdropClick(event)">
+  <div id="lastfm-modal-card" class="spotify-modal-card lastfm-modal-card"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="i18n.js?v=1"></script>
+<script src="rules.js?v=1"></script>
+<script src="fx.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script src="shared.js?v=1"></script>
+<script src="extras.js?v=1"></script>
+<script src="wakelock.js?v=1"></script>
+</body>
+</html>

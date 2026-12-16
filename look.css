@@ -1,0 +1,551 @@
+/* ============================================================
+   UNO Fiesta — NEW LOOK (7 ideas from the "UNO Fiesta New Look" mock-up, 2026-11-22)
+   Loaded after style.css and extras.css; style.css stays untouched.
+   1 card faces · 2 table · 3 hand fan · 4 seats · 5 title screen · 6 font + buttons · 7 movement
+   ============================================================ */
+:root {
+  --lk-white: #fbf6ef;      /* card border + diamond */
+  --lk-out:   #1b0d14;      /* dark outline used on numbers and pictures */
+  --lk-gold:  #ffd54a;
+  --lk-pink:  #ff4f9a;
+  --lk-display: 'Lilita One', 'Arial Black', Impact, sans-serif;
+  --lk-body:    'Nunito', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ============================================================
+   1. REAL CARD FACES
+   White border, coloured face with a light confetti dot pattern and a shine,
+   a tilted white diamond in the middle, a big outlined number (or a drawn picture).
+   Sizes inside the card use cqw (percent of the card's width), so the same
+   rules work for the hand, the discard pile, previews and the zoom.
+   ============================================================ */
+.card.red    { --cc: #e8343b; --cc2: #ff6a5c; }
+.card.yellow { --cc: #f5ac1d; --cc2: #ffd35a; }
+.card.green  { --cc: #22a454; --cc2: #55d27f; }
+.card.blue   { --cc: #2c6ae0; --cc2: #5c95ff; }
+.card.black  { --cc: #1a1220; --cc2: #3d2a45; }
+
+.card.red, .card.yellow, .card.green, .card.blue, .card.black {
+  container-type: inline-size;
+  color: #fff;
+  border: 3px solid var(--lk-white);
+  border-radius: 10px;
+  background-color: var(--cc);
+  background-image:
+    radial-gradient(rgba(255,255,255,.16) 1.2px, transparent 1.8px),
+    linear-gradient(160deg, var(--cc2), var(--cc) 62%);
+  background-size: 9px 9px, 100% 100%;
+  box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 5px 12px rgba(0,0,0,.45), 0 2px 0 rgba(0,0,0,.35);
+}
+/* the drawn pictures replace the dashed "party" frame */
+.card.party { outline: none; }
+
+/* the white diamond */
+.card.red::before, .card.yellow::before, .card.green::before, .card.blue::before, .card.black::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 66%; aspect-ratio: 1; height: auto;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--lk-white);
+  border-radius: 24%;
+  box-shadow: 0 0 0 2px var(--lk-out), 2px 2px 0 2px rgba(0,0,0,.3);
+  z-index: 0;
+  pointer-events: none;
+}
+/* the shine across the top */
+.card.red::after, .card.yellow::after, .card.green::after, .card.blue::after, .card.black::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(155deg, rgba(255,255,255,.3) 0 24%, rgba(255,255,255,0) 25%);
+  pointer-events: none;
+  z-index: 0;
+}
+/* wilds: four-colour diamond on top of the white one */
+.card .wild-diamond {
+  position: absolute; left: 50%; top: 50%;
+  width: 66%; aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 24%;
+  background: conic-gradient(#e8343b 0 25%, #2c6ae0 0 50%, #22a454 0 75%, #f5ac1d 0);
+  z-index: 1;
+}
+.card .wild-quad, .card .wild-extra-label { display: none; }
+
+/* big number / +2 / +4 */
+.card .card-label.center,
+#top-card .card-label.center,
+.player-hand .card .card-label.center {
+  position: relative; z-index: 2;
+  font-family: var(--lk-display);
+  font-weight: 400;
+  font-size: 52cqw !important;   /* !important: beats the many fixed rem sizes in style/extras */
+  line-height: 1;
+  color: var(--cc);
+  -webkit-text-stroke: 3.2cqw var(--lk-out);
+  paint-order: stroke fill;
+  text-shadow: 3cqw 3.5cqw 0 var(--lk-out);
+}
+.card.black .card-label.center,
+.card .wild-diamond ~ .card-label.center { color: #fff; }
+/* drawn picture in the middle */
+.card .card-icon {
+  position: relative; z-index: 2;
+  width: 48cqw; display: grid; place-items: center;
+  color: var(--cc);
+  filter: drop-shadow(2.5cqw 3cqw 0 rgba(27,13,20,.9));
+}
+.card .card-icon svg { width: 100%; height: auto; overflow: visible; }
+.card .wild-diamond ~ .card-icon { color: #fff; }
+.card .reverse-center { display: none; }
+
+/* corners */
+.card .card-label.tl, .card .card-label.br,
+.card.yellow .card-label.tl, .card.yellow .card-label.br {
+  z-index: 2;
+  font-family: var(--lk-display);
+  font-weight: 400;
+  font-size: 17cqw;
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 2.4cqw var(--lk-out);
+  paint-order: stroke fill;
+}
+.card .card-label.tl { top: 5cqw; left: 7cqw; }
+.card .card-label.br { bottom: 5cqw; right: 7cqw; }
+.card .card-label.has-icon { width: 17cqw; color: #fff; display: grid; }
+.card .card-label.has-icon svg { width: 100%; height: auto; }
+.card .corner-quad {
+  display: block; width: 100%; aspect-ratio: 1; border-radius: 3px;
+  background: conic-gradient(#e8343b 0 25%, #2c6ae0 0 50%, #22a454 0 75%, #f5ac1d 0);
+  box-shadow: 0 0 0 1.5px var(--lk-out);
+}
+
+/* ---- card back (draw pile, flying cards, +4 challenge) ---- */
+.draw-pile .card-back,
+.fx-fly .card-back.fly-back,
+.card-back.w4c-facedown {
+  border: 3px solid var(--lk-white);
+  border-radius: 10px;
+  background:
+    radial-gradient(var(--lk-gold) 1.2px, transparent 1.8px) 0 0 / 14px 14px,
+    radial-gradient(var(--lk-pink) 1.2px, transparent 1.8px) 7px 7px / 14px 14px,
+    linear-gradient(160deg, #3b1030, #14060f);
+  box-shadow: 0 5px 12px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.35);
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+/* pink diamond badge behind the name */
+.draw-pile .card-back::before,
+.fx-fly .card-back.fly-back::before,
+.card-back.w4c-facedown::before {
+  content: ''; display: block;
+  position: absolute; left: 50%; top: 50%;
+  width: 66%; height: auto; aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(160deg, var(--lk-pink), #b8125e);
+  border-radius: 24%;
+  box-shadow: 0 0 0 2px var(--lk-out);
+  z-index: 0;
+}
+.draw-pile .card-back .back-uno,
+.fx-fly .card-back.fly-back .back-uno,
+.card-back.w4c-facedown .back-uno {
+  position: relative; z-index: 1;
+  background: none; border: 0; padding: 0;
+  font-family: var(--lk-display); font-weight: 400;
+  font-size: 1.15rem; letter-spacing: .5px; line-height: 1;
+  color: var(--lk-gold);
+  text-shadow: none;
+  -webkit-text-stroke: 3px var(--lk-out); paint-order: stroke fill;
+  transform: rotate(-12deg);
+}
+.draw-pile .card-back .back-party,
+.fx-fly .card-back.fly-back .back-party {
+  position: relative; z-index: 1;
+  background: none; padding: 0; margin-top: 1px;
+  font-family: var(--lk-display); font-weight: 400;
+  font-size: .5rem; letter-spacing: 1px; line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 2px var(--lk-out); paint-order: stroke fill;
+  transform: rotate(-12deg);
+}
+
+/* ============================================================
+   2. A REAL TABLE
+   The piles sit on a round felt table with a wooden rim and a soft light in the
+   middle. The drifting colour circles (extras.css Y8) are switched off, and the
+   dashed ring around the piles (look.js) replaces the ↻ direction card.
+   ============================================================ */
+#screen-game::before { display: none; }
+#screen-game {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.45) 100%),
+    radial-gradient(ellipse at 50% 25%, #6e1048 0%, #3e0a27 55%, #22061a 100%);
+}
+.direction-indicator { display: none; }
+.game-table .pile-area {
+  position: relative;
+  isolation: isolate;
+  gap: 2rem;
+  padding: 42px 84px 34px;
+  margin-top: .3rem;
+}
+/* felt + wooden rim */
+.game-table .pile-area::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255,220,240,.2), rgba(255,220,240,0) 55%),
+    repeating-radial-gradient(circle at 30% 30%, rgba(255,255,255,.025) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, #8a1a5c, #3d0a29 80%);
+  box-shadow:
+    0 0 0 7px #3c1a12, 0 0 0 9px #6b3a23, 0 0 0 10px #200b07,
+    0 18px 40px rgba(0,0,0,.55), inset 0 0 40px rgba(0,0,0,.55);
+}
+.game-table .pile-label { color: rgba(255,255,255,.7); font-weight: 800; letter-spacing: 1.2px; font-size: .62rem; }
+
+/* direction ring */
+.dir-ring { position: absolute; inset: 12px 22px; z-index: -1; pointer-events: none; }
+.dir-ring svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.dir-ring ellipse {
+  fill: none; stroke: var(--lk-gold); stroke-width: 2.5; opacity: .6;
+  stroke-dasharray: 9 11;
+  animation: lk-march 1.4s linear infinite;
+}
+.dir-ring.ccw ellipse { animation-direction: reverse; }
+@keyframes lk-march { to { stroke-dashoffset: -40; } }
+/* arrowheads on the left and right ends of the ring */
+.dir-arrow {
+  position: absolute; top: 50%; width: 0; height: 0;
+  border-left: 6px solid transparent; border-right: 6px solid transparent;
+  border-top: 10px solid var(--lk-gold);
+  opacity: .85;
+}
+.dir-arrow-r { right: -5px; transform: translateY(-50%); }                 /* clockwise: down on the right */
+.dir-arrow-l { left: -5px;  transform: translateY(-50%) rotate(180deg); }  /* …and up on the left */
+.dir-ring.ccw .dir-arrow-r { transform: translateY(-50%) rotate(180deg); }
+.dir-ring.ccw .dir-arrow-l { transform: translateY(-50%); }
+.dir-ring.flip { animation: lk-dir-flip .7s ease-out; }
+@keyframes lk-dir-flip {
+  0%   { transform: scale(1);    filter: drop-shadow(0 0 0 var(--lk-gold)); }
+  40%  { transform: scale(1.08); filter: drop-shadow(0 0 10px var(--lk-gold)); }
+  100% { transform: scale(1);    filter: drop-shadow(0 0 0 var(--lk-gold)); }
+}
+body.calm .dir-ring ellipse, body.calm .dir-ring.flip { animation: none; }
+
+@media (max-height: 650px) {
+  .game-table .pile-area { padding: 30px 64px 24px; gap: 1.4rem; }
+}
+@media (max-width: 380px) {
+  .game-table .pile-area { padding: 36px 54px 28px; gap: 1.4rem; }
+}
+
+/* ============================================================
+   3. YOUR HAND IN A FAN
+   Rounder arc (extras.js fitHand), bigger cards on large screens.
+   On your turn the cards you can play rise and glow; the rest go dim.
+   ============================================================ */
+.hand-area {
+  background: linear-gradient(180deg, rgba(20,6,15,.55), rgba(20,6,15,.92));
+  border-top: 1px solid rgba(255,213,74,.18);
+}
+.player-hand.fitted { padding-top: 22px; padding-bottom: 16px; }
+@media (min-width: 700px) and (min-height: 700px) {
+  .player-hand .card { width: 76px; height: 114px; }
+}
+.player-hand.fitted .card.can-play {
+  translate: 0 calc(var(--lift, 0px) - 12px);
+  box-shadow: 0 0 0 3px var(--lk-gold), 0 0 18px rgba(255,213,74,.55), 0 8px 14px rgba(0,0,0,.5);
+}
+.player-hand .card.cant-play { filter: brightness(.5) saturate(.6); }
+/* point at a card and it lifts (straightens out of the fan) */
+.player-hand.fitted .card.playable:hover,
+.player-hand.fitted .card.playable:focus-visible {
+  transform: none;
+  translate: 0 calc(var(--lift, 0px) - 22px);
+  rotate: 0deg;
+  z-index: 6;
+}
+.player-hand.fitted .card.cant-play:hover { translate: 0 calc(var(--lift, 0px) - 6px); }
+
+/* ============================================================
+   4. PLAYERS AROUND THE TABLE
+   Bigger faces in a ring, a spinning gold ring + "SU TURNO" tag on whoever's turn it
+   is, a red "¡UNO!" tag at one card, and their cards as a small fan of backs.
+   ============================================================ */
+.opponents-row {
+  background: transparent;
+  justify-content: safe center;
+  gap: .9rem;
+  padding: .75rem .9rem .5rem;
+  min-height: 0;
+}
+#opponents-row .opponent {
+  position: relative;
+  gap: .15rem;
+  padding: .55rem .8rem .45rem;
+  min-width: 96px;
+  border-radius: 16px;
+  background: rgba(0,0,0,.28);
+  outline: none;
+  box-shadow: none;
+  animation: none;
+  overflow: visible;
+}
+.opponent.active-player { background: rgba(255,213,74,.1); }
+/* the face sits in a ring */
+.seat-ring {
+  position: relative;
+  border-radius: 50%;
+  padding: 3px;
+  background: rgba(255,255,255,.18);
+  line-height: 0;
+  margin-bottom: .1rem;
+}
+#opponents-row .seat-face { width: 46px; height: 46px; }
+.opponent.active-player .seat-ring::before {
+  content: '';
+  position: absolute; inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(var(--lk-gold), var(--lk-pink), var(--lk-gold));
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
+          mask: radial-gradient(circle, transparent 58%, #000 60%);
+  animation: lk-spin 2.4s linear infinite;
+}
+@keyframes lk-spin { to { transform: rotate(1turn); } }
+.opponent.near-win .seat-ring { background: rgba(255,70,70,.75); box-shadow: 0 0 14px rgba(255,60,60,.6); }
+.opponent-name {
+  font-family: var(--lk-display); font-weight: 400;
+  font-size: .95rem; letter-spacing: .3px;
+  max-width: 110px;
+}
+/* tags */
+.seat-pill {
+  position: absolute; top: -9px; right: -6px; z-index: 2;
+  font-size: .58rem; font-weight: 900; letter-spacing: 1px;
+  padding: 2px 7px; border-radius: 99px;
+  background: var(--lk-gold); color: var(--lk-out);
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  white-space: nowrap;
+}
+.seat-pill-uno { background: #e8343b; color: #fff; animation: lk-pulse 1s ease-in-out infinite; }
+@keyframes lk-pulse { 50% { transform: scale(1.12); } }
+/* small fan of card backs */
+.opponent-cards {
+  flex-wrap: nowrap; gap: 0;
+  height: 30px; align-items: flex-end;
+  padding: 0 4px;
+}
+.opponent-cards .card-back.mini {
+  width: 17px; height: 25px;
+  margin-left: -9px;
+  border-radius: 3px;
+  border: 1.5px solid var(--lk-white);
+  background:
+    radial-gradient(var(--lk-gold) .9px, transparent 1.3px) 0 0 / 6px 6px,
+    linear-gradient(160deg, #3b1030, #14060f);
+  transform-origin: 50% 120%;
+  rotate: calc((var(--k) - (var(--n) - 1) / 2) * 7deg);
+  box-shadow: 0 2px 4px rgba(0,0,0,.5);
+}
+.opponent-cards .card-back.mini:first-child { margin-left: 0; }
+.opponent-count { font-size: .68rem; font-weight: 800; color: rgba(255,255,255,.65); }
+body.calm .opponent.active-player .seat-ring::before, body.calm .seat-pill-uno { animation: none; }
+
+@media (max-height: 700px) {
+  #opponents-row .seat-face { width: 34px; height: 34px; }
+  #opponents-row .opponent { padding: .4rem .6rem .3rem; min-width: 84px; }
+  .opponent-cards { height: 24px; }
+  .opponent-cards .card-back.mini { width: 14px; height: 20px; margin-left: -8px; }
+}
+
+/* ============================================================
+   5. TITLE SCREEN
+   Big logo (a fan of real cards + UNO / FIESTA), clear buttons, and the long rules
+   summary moved out: "Cómo jugar" opens the full rules window instead.
+   Button order: name → Jugar contra bots → Crear sala / Unirse → guided game → rules.
+   ============================================================ */
+#screen-landing {
+  background:
+    radial-gradient(ellipse at 50% 22%, rgba(255,213,74,.16), rgba(255,213,74,0) 40%),
+    radial-gradient(ellipse at 50% 30%, #c8126c 0%, #74003a 50%, #24001a 90%);
+}
+.landing-card {
+  background: rgba(30,6,20,.55);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 24px;
+  padding: 1.6rem 1.6rem 1.3rem;
+  width: min(420px, 94vw);
+  gap: .85rem;
+}
+.landing-card .rules-card { display: none; }
+.landing-lang   { order: 0; }
+.game-title     { order: 1; }
+.landing-card > .tagline { order: 2; margin-top: -.2rem; color: #ffd0e6; }
+.name-emoji-area { order: 3; margin-top: .3rem; }
+#quick-bots-btn { order: 4; }
+.landing-card > .btn-group { order: 5; }
+#join-form      { order: 6; }
+#tutorial-link  { order: 7; }
+.how-link       { order: 8; }
+#landing-error  { order: 9; }
+.landing-card > p.muted { order: 10; }
+.stats-link     { order: 11; }
+
+/* logo */
+.game-title { position: relative; padding-top: 4px; }
+.title-fan { display: flex; justify-content: center; align-items: flex-end; height: 96px; }
+.title-fan .card { width: 54px !important; height: 81px !important; margin-left: -16px; transform-origin: 50% 110%; }
+.title-fan .card:first-child { margin-left: 0; }
+.title-fan .card:nth-child(1) { rotate: -18deg; translate: 0 8px; }
+.title-fan .card:nth-child(2) { rotate: -6deg; }
+.title-fan .card:nth-child(3) { rotate: 6deg; }
+.title-fan .card:nth-child(4) { rotate: 18deg; translate: 0 8px; }
+.game-title .title-uno {
+  font-family: var(--lk-display); font-weight: 400;
+  font-size: 4.6rem; line-height: .9; letter-spacing: 1px;
+  color: var(--lk-gold); -webkit-text-fill-color: var(--lk-gold);
+  background: none; border: 0; padding: 0; box-shadow: none; outline: none;
+  -webkit-text-stroke: 4px var(--lk-out); paint-order: stroke fill;
+  text-shadow: 5px 6px 0 var(--lk-out);
+  margin-top: -34px; rotate: -4deg; position: relative; z-index: 1;
+}
+.game-title .title-party {
+  font-family: var(--lk-display); font-weight: 400;
+  font-size: 1.9rem; letter-spacing: 7px; line-height: 1;
+  color: #fff; -webkit-text-fill-color: #fff;
+  -webkit-text-stroke: 2.5px var(--lk-out); paint-order: stroke fill;
+  text-shadow: 3px 4px 0 var(--lk-out);
+  rotate: -4deg; margin-top: 2px; position: relative; z-index: 1;
+}
+.game-title .title-uno::before, .game-title .title-uno::after,
+.game-title .title-party::before, .game-title .title-party::after { display: none; }
+
+/* big chunky buttons (same family as step 6) */
+#screen-landing .btn { font-family: var(--lk-display); font-weight: 400; letter-spacing: .4px; border-radius: 14px; min-height: 50px; font-size: 1.15rem; }
+#quick-bots-btn {
+  background: var(--lk-gold); color: var(--lk-out); border: 0;
+  box-shadow: 0 4px 0 #b8860b, 0 8px 16px rgba(0,0,0,.35);
+  font-size: 1.35rem; min-height: 58px;
+}
+#quick-bots-btn:hover { background: #ffde6b; }
+#create-btn {
+  background: var(--lk-pink); color: #fff;
+  box-shadow: 0 4px 0 #a3105e, 0 8px 16px rgba(0,0,0,.35);
+  -webkit-text-stroke: 1px var(--lk-out); paint-order: stroke fill;
+}
+.landing-card > .btn-group .btn-secondary {
+  background: rgba(255,255,255,.12); color: #fff;
+  box-shadow: 0 4px 0 rgba(0,0,0,.35);
+}
+#screen-landing .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+#tutorial-link, #tutorial-link.first-time {
+  background: rgba(255,255,255,.07); border: 1.5px dashed rgba(255,255,255,.3);
+  color: #fff; font-size: 1rem; min-height: 46px;
+}
+.how-link { align-self: center; color: #ffd0e6; font-size: .9rem; }
+.stats-link { align-self: center; color: #ffd0e6; }
+@media (max-height: 700px) {
+  .title-fan { height: 70px; }
+  .title-fan .card { width: 40px !important; height: 60px !important; }
+  .game-title .title-uno { font-size: 3.6rem; margin-top: -26px; }
+}
+
+/* ============================================================
+   6. GAME FONT + MATCHING BUTTONS
+   Nunito for reading, Lilita One (round and bold) for titles, messages and buttons.
+   Every button gets the same chunky look that presses down when tapped. Emoji stay.
+   ============================================================ */
+body { font-family: var(--lk-body); }
+h1, h2, h3,
+.game-status, .fx-banner b, .winner-name, #winner-title,
+.btn-uno-mega, .uno-call-label, .coach-step {
+  font-family: var(--lk-display) !important;
+  font-weight: 400;
+  letter-spacing: .3px;
+}
+h2 { text-wrap: balance; }
+.game-status { font-size: 1.2rem; }
+.game-status.my-turn {
+  font-size: 1.45rem; color: var(--lk-gold);
+  -webkit-text-stroke: 1.5px var(--lk-out); paint-order: stroke fill;
+  text-shadow: 2px 3px 0 var(--lk-out), 0 0 18px rgba(255,213,74,.45);
+}
+.game-status.other-turn {
+  color: #ffc2e0;
+  -webkit-text-stroke: 1.2px var(--lk-out); paint-order: stroke fill;
+  text-shadow: 2px 2px 0 var(--lk-out);
+}
+/* turn order bar: room between the label and the name */
+.toi-item { gap: .4rem; }
+.toi-label { letter-spacing: .8px; font-weight: 800; }
+.toi-name { font-family: var(--lk-display); font-weight: 400; font-size: .85rem; letter-spacing: .3px; }
+.hand-label { font-weight: 800; letter-spacing: 1px; }
+
+/* ---- buttons ---- */
+.btn {
+  font-family: var(--lk-display); font-weight: 400; letter-spacing: .4px;
+  border-radius: 12px;
+  transition: transform .08s, box-shadow .08s, background .15s, filter .15s;
+}
+.btn:active:not(:disabled) { transform: translateY(2px); }
+.btn-primary   { background: var(--lk-pink); color: #fff; box-shadow: 0 3px 0 #a3105e, 0 6px 12px rgba(0,0,0,.3); }
+.btn-secondary { background: #5a2147; color: #fff; box-shadow: 0 3px 0 #2a0a20, 0 6px 12px rgba(0,0,0,.3); }
+.btn-danger    { background: linear-gradient(180deg, #f0464d, #c42029); color: #fff; box-shadow: 0 3px 0 #7a0c12, 0 6px 12px rgba(0,0,0,.3); }
+.btn-ghost     { background: rgba(255,255,255,.07); color: #f3dcea; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled),
+.btn-danger:hover:not(:disabled),  .btn-ghost:hover:not(:disabled) { filter: brightness(1.12); }
+.btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled),
+.btn-danger:active:not(:disabled),  .btn-ghost:active:not(:disabled) { box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+.btn:focus-visible, .lang-btn:focus-visible, .link-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* top bar: one style for 📖 💬 🎤 ⚙️ and Salir */
+.game-topbar { background: rgba(20,6,15,.6); }
+.game-topbar .btn-sm {
+  min-width: 40px; min-height: 38px;
+  padding: .2rem .7rem;
+  font-size: .95rem;
+  border-radius: 12px;
+  border: 0;
+  background: linear-gradient(180deg, #4a2240, #33162c);
+  color: #fff;
+  box-shadow: 0 3px 0 #170810, inset 0 0 0 1px rgba(255,255,255,.1);
+}
+.game-topbar .btn-sm.btn-danger { background: linear-gradient(180deg, #f0464d, #c42029); box-shadow: 0 3px 0 #7a0c12; }
+.game-topbar .btn-sm:active { transform: translateY(2px); box-shadow: 0 1px 0 #170810; }
+.game-topbar .game-room-code { border-radius: 10px; min-height: 34px; font-family: var(--lk-display); font-weight: 400; font-size: .85rem; }
+@media (max-width: 480px) {
+  .game-topbar .btn-sm { min-width: 34px; min-height: 32px; padding: .15rem .45rem; font-size: .85rem; }
+}
+
+/* language switch */
+.lang-switch { border: 0; border-radius: 99px; background: rgba(0,0,0,.35); padding: 2px; }
+.lang-btn { background: transparent; color: #f3dcea; border-radius: 99px; font-weight: 900; }
+.lang-btn.selected { background: var(--lk-gold); color: var(--lk-out); }
+/* keep the turn-order line on one row on phones */
+.turn-order-info { white-space: nowrap; gap: .4rem; }
+.toi-name { max-width: 28vw; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) {
+  .toi-name { font-size: .72rem; }
+  .toi-label { font-size: .52rem; letter-spacing: .4px; }
+}
+
+/* ============================================================
+   7. MOVEMENT
+   Deal at the start of a game, higher arc + landing bounce for played cards (fx.js),
+   and a big ¡UNO! with confetti (look.js). Calm mode keeps it still.
+   ============================================================ */
+.lk-uno-burst {
+  position: fixed; z-index: 10;
+  font-family: var(--lk-display); font-size: 4.5rem; line-height: 1;
+  color: var(--lk-gold);
+  -webkit-text-stroke: 4px var(--lk-out); paint-order: stroke fill;
+  text-shadow: 5px 6px 0 var(--lk-out);
+  white-space: nowrap; pointer-events: none;
+}
+.lk-confetti { position: fixed; z-index: 9; width: 8px; height: 13px; border-radius: 2px; pointer-events: none; }
+.fx-fly.lk-deal { position: fixed; left: 0; top: 0; }
+.fx-uno-word { font-family: var(--lk-display); }
