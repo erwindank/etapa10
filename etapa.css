@@ -561,3 +561,14 @@ body.calm .lay-inner { animation: none; }
   #opponents-row .opponent-cards { display: none; }
   #opponents-row .seat-face { width: 34px; height: 34px; }
 }
+
+/* Each player's box is as wide as its groups need, not a fixed grid column: a run
+   of 8 or more is wider than a column and spilled into the next player's box.
+   If a box would be wider than the table, its groups and then their cards wrap. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .table-melds { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; }
+  .table-melds > p { flex-basis: 100%; }
+  .meld-row { flex: 0 1 auto; max-width: 100%; min-width: 0; }
+}
+.meld { min-width: 0; max-width: 100%; }
+.meld-cards { flex-wrap: wrap; row-gap: 3px; }
