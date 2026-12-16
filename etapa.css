@@ -572,3 +572,20 @@ body.calm .lay-inner { animation: none; }
 }
 .meld { min-width: 0; max-width: 100%; }
 .meld-cards { flex-wrap: wrap; row-gap: 3px; }
+
+/* What each player's stage asks for, under their name and on their box on the table */
+.seat-goal {
+  font-size: .62rem; font-weight: 800; line-height: 1.15;
+  color: var(--lk-gold); text-align: center;
+  max-width: 120px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.seat-goal.laid { color: #b6f5d6; opacity: .75; }
+.meld-owner { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
+.meld-stage { font-size: .66rem; font-weight: 800; color: var(--lk-gold); opacity: .85; }
+@media (min-width: 900px) and (min-height: 560px) {
+  #opponents-row .seat-goal { max-width: 180px; font-size: .68rem; }
+}
+@media (max-width: 480px) {
+  .meld-owner { white-space: normal; }
+}

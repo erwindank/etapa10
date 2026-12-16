@@ -101,6 +101,21 @@ function goalText(goal) {
   return cap(parts.slice(0, -1).join(', ') + ' ' + t('g.and') + ' ' + parts[parts.length - 1]);
 }
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+// A stage in a few words, for the seats and the table ("Trío + Escalera 4",
+// "3× Pareja"): the full sentence does not fit under a player's name on a phone.
+function goalShort(goal) {
+  const words = (goal || []).map(g => g.t === 'set'
+    ? t(g.n === 2 ? 'gs.pair' : g.n === 3 ? 'gs.three' : 'gs.setN', { n: g.n })
+    : t('gs.' + g.t, { n: g.n }));
+  const out = [];
+  words.forEach(w => { const last = out[out.length - 1]; if (last && last.w === w) last.k++; else out.push({ w, k: 1 }); });
+  return out.map(x => (x.k > 1 ? x.k + '× ' : '') + x.w).join(' + ');
+}
+// What a player is on: "Etapa 8 · Escalera 8", or the finish flag past the last stage
+function stageLine(state, pid) {
+  const goals = goalsOf(state), prog = progressOf(state, pid);
+  return prog >= goals.length ? '🏁' : `${t('goal.title', { n: prog + 1 })} · ${goalShort(goals[prog])}`;
+}
 
 // ============================================================
 // FIREBASE INIT + STATE
@@ -1048,6 +1063,7 @@ function renderOpponents(state) {
       <div class="opponent-name">${esc(p.name)}${p.disconnected ? ` <span class="dc-badge">${t('lob.dc')}</span>` : ''}${hasVoice ? ' <span class="voice-mic-icon">🎤</span>' : ''}</div>
       ${reconnecting ? `<span class="rc-badge" data-since="${presenceMissingSince[p.id]}" data-turn="${isCurrent ? 1 : 0}">${t('rc.label')}</span>` : ''}
       <div class="seat-stage ${laid ? 'laid' : ''}" title="${esc(goalText(goals[prog]))}">${prog >= goals.length ? '🏁' : t('goal.title', { n: prog + 1 })}${laid ? ' ✓' : ''}</div>
+      ${prog < goals.length ? `<div class="seat-goal ${laid ? 'laid' : ''}" title="${esc(goalText(goals[prog]))}">${esc(goalShort(goals[prog]))}</div>` : ''}
       <div class="opponent-cards" style="--n:${shown}">${Array(shown).fill(0).map((_, k) => `<div class="card-back mini e-mini-back" style="--k:${k}"></div>`).join('')}</div>
       <div class="opponent-count">${t(p.cardCount === 1 ? 'seat.card' : 'seat.cards', { n: p.cardCount || 0 })}</div>
     </div>`;
@@ -1129,7 +1145,7 @@ function renderMelds(state) {
   if (!owners.length) { el.innerHTML = `<p class="table-empty">${t('table.empty')}</p>`; return; }
   el.innerHTML = (canHitNow ? `<p class="table-hint">${t('table.tapHint')}</p>` : '') + owners.map(p => `
     <div class="meld-row">
-      <div class="meld-owner">${esc(p.id === localUid ? t('hand.mine') : p.name)}</div>
+      <div class="meld-owner">${esc(p.id === localUid ? t('hand.mine') : p.name)}<span class="meld-stage">${esc(stageLine(state, p.id))}</span></div>
       <div class="meld-groups">${melds[p.id].map((m, i) => {
         const ok = canHitNow && E10.canHit(m, sel).ok;
         return `<button type="button" class="meld ${ok ? 'can-hit' : ''} ${canHitNow && !ok ? 'no-hit' : ''}" data-owner="${esc(p.id)}" data-idx="${i}"

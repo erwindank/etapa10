@@ -7,7 +7,7 @@
 // Firebase, fonts and other sites are left alone.
 // ============================================================
 
-const CACHE = 'etapa10-v3';
+const CACHE = 'etapa10-v4';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

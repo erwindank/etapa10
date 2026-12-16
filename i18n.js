@@ -78,6 +78,10 @@ addStrings({
   'g.color': ['{n} del mismo color', '{n} of one colour'],
   'g.crun': ['escalera de {n} del mismo color', 'run of {n} in one colour'],
   'g.and': ['y', 'and'],
+  // short forms for the seats and the table (goalShort in app.js)
+  'gs.pair': ['Pareja', 'Pair'], 'gs.three': ['Trío', 'Three of a kind'], 'gs.setN': ['{n} iguales', '{n} of a kind'],
+  'gs.run': ['Escalera {n}', 'Run of {n}'], 'gs.color': ['{n} del mismo color', '{n} of one colour'],
+  'gs.crun': ['Escalera de color {n}', 'Colour run of {n}'],
   'goal.title': ['Etapa {n}', 'Stage {n}'],
   'goal.of': ['Etapa {n} de {t}', 'Stage {n} of {t}'],
   'goal.done': ['¡Lista terminada!', 'List finished!'],
